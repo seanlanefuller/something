@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Celestial Navigator | Deep Space Exploration</title>
+    <meta name="description"
+        content="An interactive 3D space exploration dashboard built with vanilla web technologies.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+
+<body>
+    <div id="intro-screen">
+        <div class="intro-content">
+            <h1 class="glitch-text">CELESTIAL_NAVIGATOR</h1>
+            <p>CONSTELLATION_CLASS_VESSEL // REGISTRY_404</p>
+            <button id="btn-start" class="glass-btn start-btn">COMMENCE_MISSION</button>
+        </div>
+    </div>
+
+    <canvas id="cosmos-canvas"></canvas>
+
+    <div id="ui-layer">
+        <header class="glass">
+            <h1 class="orbitron">CELESTIAL_NAVIGATOR</h1>
+            <div class="status-panel">
+                <span class="pulse"></span> SYSTEM_ONLINE
+            </div>
+        </header>
+
+        <main id="mission-controls" class="glass">
+            <div class="control-group">
+                <label class="orbitron">SECTOR_TARGET</label>
+                <div class="coordinate-display">
+                    <span id="coord-x">X: 142.4</span>
+                    <span id="coord-y">Y: 089.1</span>
+                    <span id="coord-z">Z: 442.2</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label class="orbitron">HYPER_FUEL</label>
+                <div class="fuel-container">
+                    <div id="fuel-level" class="fuel-bar"></div>
+                </div>
+            </div>
+
+            <nav class="mission-buttons">
+                <button id="btn-scan" class="glass-btn">INITIALIZE_SCAN</button>
+                <button id="id-nav-drive" class="glass-btn">NAV_DRIVE</button>
+                <button id="btn-warp" class="glass-btn">WARP_DRIVE</button>
+                <button id="btn-intel" class="glass-btn">DATA_LINK</button>
+                <button id="btn-trade" class="glass-btn">TRADE_LINK</button>
+                <button id="btn-archive" class="glass-btn"
+                    style="color: var(--accent-gold); border-color: var(--accent-gold);">XENO_ARCHIVE</button>
+                <button id="btn-log" class="glass-btn">STAR_LOG</button>
+                <button id="btn-settings" class="glass-btn">SETTINGS</button>
+            </nav>
+        </main>
+
+        <div id="credit-display" class="glass hidden">
+            <span class="orbitron" style="color: var(--accent-cyan);">CREDITS: <span id="credit-count">0</span></span>
+        </div>
+
+        <!-- Star Log Panel -->
+        <div id="star-log-panel" class="glass side-panel hidden">
+            <div class="panel-header">
+                <span class="icon">📜</span>
+                <span class="title">STAR_LOG</span>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div id="star-log-list" class="scroll-container">
+                <!-- Log entries will be added here -->
+            </div>
+        </div>
+
+        <!-- Settings Panel -->
+        <div id="settings-panel" class="glass side-panel hidden">
+            <div class="panel-header">
+                <span class="icon">⚙️</span>
+                <span class="title">SYSTEM_SETTINGS</span>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="settings-content">
+                <div class="setting-item">
+                    <label>AI_VOICE_LINK</label>
+                    <input type="checkbox" id="toggle-voice" checked>
+                </div>
+                <div class="setting-item">
+                    <label>AMBIENT_DRIVE_CORE</label>
+                    <input type="checkbox" id="toggle-ambient" checked>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Map Panel (assuming this is a new panel or a placeholder for one) -->
+        <div id="system-map" class="glass hidden">
+            <h2 class="orbitron" style="color: var(--accent-cyan);">SYSTEM_MAP</h2>
+            <div class="map-container">
+                <!-- Map content will be injected here -->
+                <p>LOADING_STAR_CHARTS...</p>
+            </div>
+            <button id="btn-close-map" class="glass-btn">CLOSE_MAP</button>
+        </div>
+
+        <!-- Trade Terminal Modal -->
+        <div id="trade-modal" class="glass hidden">
+            <h2 class="orbitron" style="color: var(--accent-cyan);">INTERSTELLAR_COMMERCE</h2>
+            <div class="trade-layout">
+                <div class="trade-section">
+                    <h3>SELL_ARTIFACTS</h3>
+                    <div id="sell-grid"></div>
+                </div>
+                <div class="trade-section">
+                    <h3>SHIP_UPGRADES</h3>
+                    <div id="upgrade-grid">
+                        <div class="upgrade-card" data-id="fuel_efficiency">
+                            <div class="icon">🔋</div>
+                            <div class="name">FUEL_INJECTOR_V2</div>
+                            <div class="cost">500 CR</div>
+                        </div>
+                        <div class="upgrade-card" data-id="scanner_range">
+                            <div class="icon">📡</div>
+                            <div class="name">SCANNER_ARRAY_MK2</div>
+                            <div class="cost">800 CR</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button id="btn-close-trade" class="glass-btn">CLOSE_TERMINAL</button>
+        </div>
+
+        <div id="target-lock">JUMP TARGET LOCKED</div>
+
+        <!-- Xeno-Archive Modal -->
+        <div id="archive-modal" class="glass hidden">
+            <h2 class="orbitron" style="color: var(--accent-gold); text-shadow: 0 0 10px var(--accent-gold);">
+                ARTIFACT_DATABASE</h2>
+            <div id="artifact-grid">
+                <!-- Artifacts will be injected here -->
+                <div class="artifact-placeholder">NO_DATA</div>
+            </div>
+            <button id="btn-close-archive" class="glass-btn">CLOSE_DATABASE</button>
+        </div>
+
+        <section id="radar-container" class="glass">
+            <label class="orbitron">ANOMALY_RADAR</label>
+            <div class="radar">
+                <div class="radar-line"></div>
+                <div id="radar-blips"></div>
+            </div>
+        </section>
+
+        <footer class="glass">
+            <div class="log-output">
+                <p>> WAITING_FOR_COMMAND...</p>
+            </div>
+        </footer>
+    </div>
+
+    <script type="module" src="main.js"></script>
+</body>
+
+</html>
